@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ========================================== -->
+    <!-- 1. GIAO DIỆN BACKEND (GIỮ NGUYÊN)          -->
+    <!-- ========================================== -->
+    <record id="view_library_book_tree" model="ir.ui.view">
+        <field name="name">library.book.tree</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <list string="Danh sách Sách">
+                <field name="name" string="Tên sách"/>
+                <field name="author" string="Tác giả"/>
+                <field name="isbn" string="Mã ISBN"/>
+                <field name="quantity" string="Số lượng còn"/>
+                <field name="state" string="Trạng thái" widget="badge" decoration-success="state == 'available'" decoration-danger="state == 'out_of_stock'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_library_book" model="ir.actions.act_window">
+        <field name="name">Quản lý Sách</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_library_root" name="Thư viện Portal" sequence="10"/>
+    <menuitem id="menu_library_book" name="Danh sách Sách" parent="menu_library_root" action="action_library_book"/>
+
+
+    <!-- ========================================== -->
+    <!-- 2. MASTER LAYOUT: HEADER & FOOTER CỦA WEB  -->
+    <!-- ========================================== -->
+    <template id="library_master_layout" name="Library Master Layout">
+        <t t-call="web.frontend_layout">
+            
+            <!-- Ẩn header mặc định của Odoo đi cho gọn -->
+            <style>
+                header { display: none !important; }
+                body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+            </style>
+
+            <!-- THANH ĐIỀU HƯỚNG TRÊN CÙNG (NAVBAR) -->
+            <nav class="navbar navbar-expand-lg navbar-dark shadow-sm sticky-top" style="background-color: #00529c;">
+                <div class="container py-1">
+                    <a class="navbar-brand fw-bold fs-4 d-flex align-items-center" href="/library/books">
+                        <i class="fa fa-book-reader me-2"></i> UEH Smart Library
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNavbar">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    
+                    <div class="collapse navbar-collapse" id="topNavbar">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                            <li class="nav-item"><a class="nav-link active fw-semibold px-3" href="/library/books">Home</a></li>
+                            <li class="nav-item"><a class="nav-link fw-semibold px-3" href="#">About Us</a></li>
+                            <li class="nav-item"><a class="nav-link fw-semibold px-3" href="#">Contact Us</a></li>
+                        </ul>
+                        
+                        <!-- Thanh Tìm Kiếm -->
+                        <form class="d-flex" action="/library/books" method="GET">
+                            <div class="input-group">
+                                <input class="form-control border-0 shadow-none" type="search" placeholder="Tìm kiếm sách..." style="border-radius: 20px 0 0 20px; padding-left: 20px; width: 250px;"/>
+                                <button class="btn btn-light text-primary px-3" type="submit" style="border-radius: 0 20px 20px 0;">
+                                    <i class="fa fa-search"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- NỘI DUNG CHÍNH (ĐỘNG) SẼ HIỂN THỊ Ở ĐÂY -->
+            <main style="min-height: 75vh;">
+                <t t-out="0"/>
+            </main>
+
+            <!-- CHÂN TRANG (FOOTER) -->
+            <footer class="text-white pt-5 pb-4 mt-5" style="background-color: #1a252f;">
+                <div class="container">
+                    <div class="row">
+                        <!-- Cột 1: Thông tin thương hiệu -->
+                        <div class="col-md-4 mb-4">
+                            <h4 class="fw-bold mb-3"><i class="fa fa-university me-2"></i>UEH Library</h4>
+                            <p class="small text-light opacity-75" style="line-height: 1.8;">
+                                Nền tảng quản lý thư viện số hiện đại, kết nối tri thức và mang đến trải nghiệm học tập, nghiên cứu không giới hạn.
+                            </p>
+                        </div>
+                        
+                        <!-- Cột 2: Quick Links -->
+                        <div class="col-md-4 mb-4 ps-md-5">
+                            <h5 class="fw-bold mb-3">Về chúng tôi</h5>
+                            <ul class="list-unstyled small text-light opacity-75">
+                                <li class="mb-2"><a href="#" class="text-light text-decoration-none"><i class="fa fa-angle-right me-2"></i>Nội quy thư viện</a></li>
+                                <li class="mb-2"><a href="#" class="text-light text-decoration-none"><i class="fa fa-angle-right me-2"></i>Hướng dẫn mượn trả</a></li>
+                                <li class="mb-2"><a href="#" class="text-light text-decoration-none"><i class="fa fa-angle-right me-2"></i>Góp ý thư viện</a></li>
+                                <li class="mb-2"><a href="#" class="text-light text-decoration-none"><i class="fa fa-angle-right me-2"></i>Hỏi đáp (FAQ)</a></li>
+                            </ul>
+                        </div>
+                        
+                        <!-- Cột 3: Connect Us -->
+                        <div class="col-md-4 mb-4">
+                            <h5 class="fw-bold mb-3">Kết nối (Connect Us)</h5>
+                            <p class="small text-light opacity-75 mb-2"><i class="fa fa-map-marker me-2"></i> 59C Nguyễn Đình Chiểu, Quận 3, TP.HCM</p>
+                            <p class="small text-light opacity-75 mb-2"><i class="fa fa-phone me-2"></i> (028) 3829 5299</p>
+                            <p class="small text-light opacity-75 mb-3"><i class="fa fa-envelope me-2"></i> info@ueh.edu.vn</p>
+                            <div class="mt-3">
+                                <a href="#" class="btn btn-outline-light btn-sm me-2" style="border-radius: 50%; width: 35px; height: 35px;"><i class="fa fa-facebook pt-1"></i></a>
+                                <a href="#" class="btn btn-outline-light btn-sm me-2" style="border-radius: 50%; width: 35px; height: 35px;"><i class="fa fa-youtube pt-1"></i></a>
+                                <a href="#" class="btn btn-outline-light btn-sm" style="border-radius: 50%; width: 35px; height: 35px;"><i class="fa fa-linkedin pt-1"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <hr class="border-secondary mt-3 mb-4"/>
+                    <div class="text-center small text-light opacity-50">
+                        © 2026 Hệ thống Thư viện Điện tử. All Rights Reserved.
+                    </div>
+                </div>
+            </footer>
+        </t>
+    </template>
+
+
+    <!-- ========================================== -->
+    <!-- 3. CÁC TRANG CON ĐƯỢC NHÚNG VÀO MASTER     -->
+    <!-- ========================================== -->
+    
+    <template id="books_list_template" name="Danh sách sách">
+        <!-- Đã thay đổi t-call từ mặc định sang master layout của chúng ta -->
+        <t t-call="library_portal.library_master_layout">
+            <div class="container py-5">
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                    <h2 class="m-0" style="font-weight: 800; color: #2c3e50;">Sách Nổi Bật</h2>
+                </div>
+                
+                <t t-if="books">
+                    <div class="row g-4">
+                        <t t-foreach="books" t-as="book">
+                            <div class="col-6 col-md-4 col-lg-3">
+                                <div class="card h-100 shadow-sm border-0" style="border-radius: 16px; overflow: hidden; transition: transform 0.2s;">
+                                    <div class="position-relative">
+                                        <a t-attf-href="/library/book/{{ book.id }}">
+                                            <img t-att-src="'/web/image/library.book/%s/image' % book.id" 
+                                                 class="card-img-top" 
+                                                 style="height: 260px; object-fit: cover; width: 100%; border-bottom: 1px solid #f0f0f0;" 
+                                                 alt="Ảnh bìa"/>
+                                        </a>
+                                        <div class="position-absolute top-0 end-0 p-2">
+                                            <t t-if="book.quantity > 0">
+                                                <span class="badge bg-success shadow" style="border-radius: 8px; font-size: 0.8rem;">Có sẵn</span>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="badge bg-danger shadow" style="border-radius: 8px; font-size: 0.8rem;">Hết sách</span>
+                                            </t>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="card-body d-flex flex-column p-3">
+                                        <a t-attf-href="/library/book/{{ book.id }}" style="text-decoration: none; color: inherit;">
+                                            <h6 class="card-title mb-1" style="font-weight: 700; font-size: 1.05rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 2.4em;">
+                                                <t t-esc="book.name"/>
+                                            </h6>
+                                        </a>
+                                        <p class="card-text text-muted small mb-3 text-truncate">
+                                            <i class="fa fa-user-edit me-1"></i><t t-esc="book.author"/>
+                                        </p>
+                                        
+                                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                                            <span class="text-primary fw-bold" style="font-size: 0.9rem;">Tồn: <t t-esc="book.quantity"/></span>
+                                            <a t-attf-href="/library/book/{{ book.id }}" class="btn btn-sm btn-light" style="border-radius: 8px; font-weight: 600;">Xem chi tiết</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="alert alert-light text-center p-5 shadow-sm" style="border-radius: 16px; border: 1px dashed #ccc;">
+                        <i class="fa fa-book-open fa-3x mb-3 text-muted"></i>
+                        <h4 class="text-muted">Tủ sách đang trống</h4>
+                        <p class="mb-0">Chưa có cuốn sách nào được cập nhật trên hệ thống.</p>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <template id="book_detail_template" name="Chi tiết sách">
+        <t t-call="library_portal.library_master_layout">
+            <div class="container mt-5 mb-5">
+                <div class="row bg-white p-4 p-md-5 shadow-sm" style="border-radius: 20px;">
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <img t-att-src="'/web/image/library.book/%s/image' % book.id" 
+                             class="img-fluid shadow" 
+                             style="max-height: 450px; object-fit: cover; border-radius: 12px;" 
+                             alt="Ảnh bìa"/>
+                    </div>
+                    
+                    <div class="col-md-8 ps-md-4">
+                        <h1 t-esc="book.name" class="mb-3" style="font-weight: 800; color: #00529c;"/>
+                        <h5 class="text-muted mb-4">Tác giả: <strong><t t-esc="book.author"/></strong></h5>
+                        
+                        <div class="mb-4 bg-light p-4 rounded" style="border-left: 4px solid #00529c;">
+                            <strong class="d-block mb-2"><i class="fa fa-info-circle me-2"></i>Mô tả nội dung:</strong>
+                            <p class="mb-0" style="line-height: 1.7; color: #555;"><t t-esc="book.description"/></p>
+                        </div>
+                        
+                        <p class="mb-4 fs-5"><strong>Trạng thái kho:</strong> 
+                            <span class="badge bg-primary text-white fs-6 ms-2" style="border-radius: 8px;"><t t-esc="book.quantity"/> cuốn sẵn sàng</span>
+                        </p>
+                        
+                        <hr class="my-4"/>
+                        
+                        <t t-if="book.quantity > 0">
+                            <a t-attf-href="/library/borrow/{{ book.id }}" class="btn btn-primary btn-lg px-5 shadow-sm" style="border-radius: 12px; font-weight: 600; background-color: #00529c;">
+                                <i class="fa fa-shopping-cart me-2"></i> Đăng ký mượn ngay
+                            </a>
+                        </t>
+                        <t t-else="">
+                            <button class="btn btn-secondary btn-lg px-5 shadow-sm" disabled="disabled" style="border-radius: 12px;">
+                                <i class="fa fa-ban me-2"></i> Sách đang tạm hết
+                            </button>
+                            <p class="text-danger mt-3 mb-0"><i>*Bạn không thể đăng ký mượn cuốn sách này do số lượng trong kho đã hết.</i></p>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="borrow_form_template" name="Form đăng ký mượn">
+        <t t-call="library_portal.library_master_layout">
+            <div class="container mt-5 mb-5">
+                <div class="mx-auto bg-white p-4 p-md-5 shadow-sm" style="max-width: 600px; border-radius: 20px;">
+                    <h3 class="mb-4 text-center" style="font-weight: 800; color: #00529c;">Xác nhận Đăng ký mượn</h3>
+                    
+                    <div class="d-flex align-items-center mb-4 p-3 bg-light rounded" style="border: 1px solid #e0e0e0;">
+                        <img t-att-src="'/web/image/library.book/%s/image' % book.id" style="width: 50px; height: 70px; object-fit: cover; border-radius: 4px;" class="me-3 shadow-sm"/>
+                        <div>
+                            <span class="text-muted small d-block">Sách đang chọn:</span>
+                            <h6 class="mb-0 fw-bold"><t t-esc="book.name"/></h6>
+                        </div>
+                    </div>
+                    
+                    <form action="/library/borrow/submit" method="POST">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="book_id" t-att-value="book.id"/>
+                        
+                        <div class="form-group mb-3">
+                            <label class="fw-bold mb-2 text-dark">Họ và Tên Sinh Viên / Giảng Viên</label>
+                            <input type="text" name="name" class="form-control form-control-lg" t-att-value="form_data.get('name', '')" style="border-radius: 10px;"/>
+                            <p class="text-danger mt-1 small" t-if="errors.get('name')"><i class="fa fa-exclamation-circle me-1"></i><t t-esc="errors['name']"/></p>
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label class="fw-bold mb-2 text-dark">Email liên hệ</label>
+                            <input type="text" name="email" class="form-control form-control-lg" t-att-value="form_data.get('email', '')" style="border-radius: 10px;" placeholder="example@ueh.edu.vn"/>
+                            <p class="text-danger mt-1 small" t-if="errors.get('email')"><i class="fa fa-exclamation-circle me-1"></i><t t-esc="errors['email']"/></p>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="fw-bold mb-2 text-dark">Số điện thoại</label>
+                            <input type="text" name="phone" class="form-control form-control-lg" t-att-value="form_data.get('phone', '')" style="border-radius: 10px;"/>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm" style="border-radius: 10px; font-weight: bold; background-color: #00529c;">
+                            Gửi yêu cầu mượn sách
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="thank_you_template" name="Cảm ơn">
+        <t t-call="library_portal.library_master_layout">
+            <div class="container mt-5 mb-5 d-flex justify-content-center">
+                <div class="text-center p-5 bg-white shadow-sm w-100" style="max-width: 600px; border-radius: 20px;">
+                    <div class="mb-4">
+                        <i class="fa fa-check-circle text-success" style="font-size: 6rem;"></i>
+                    </div>
+                    <h2 class="text-success mb-3" style="font-weight: 800;">Đăng ký Thành công!</h2>
+                    <p class="fs-5 text-muted mb-4">Yêu cầu mượn sách của bạn đã được gửi tới thủ thư.</p>
+                    <div class="bg-light p-3 rounded mb-4 d-inline-block border">
+                        Mã phiếu tra cứu của bạn: <strong class="fs-4 text-dark ms-2"><t t-esc="request_id"/></strong>
+                    </div>
+                    <br/>
+                    <a href="/library/books" class="btn btn-outline-primary px-5 py-2 mt-2" style="border-radius: 10px; font-weight: 600;">
+                        <i class="fa fa-arrow-left me-2"></i> Tiếp tục xem sách
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>
